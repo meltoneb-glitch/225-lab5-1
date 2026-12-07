@@ -22,7 +22,6 @@ The repository is stored in GitHub and automatically processed by Jenkins. Jenki
 - Docker
 - DockerHub
 - Kubernetes
-- NGINX
 
 ## Purpose
 
