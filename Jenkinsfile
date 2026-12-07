@@ -1,20 +1,40 @@
-
 pipeline {
-    agent any 
+    agent any
 
     environment {
-        DOCKER_CREDENTIALS_ID = 'roseaw-dockerhub'                                 // <------DON'T change this
-        DOCKER_IMAGE = 'cithit/meltoneb'                                                 // <------change this
+        DOCKER_CREDENTIALS_ID = 'roseaw-dockerhub'
+        DOCKER_IMAGE = 'cithit/meltoneb'
         IMAGE_TAG = "build-${BUILD_NUMBER}"
-        GITHUB_URL = 'https://github.com/meltoneb-glitch/225-lab5-1'                   // <------change this
-        KUBECONFIG = credentials('meltoneb-225')                                             // <------change this
+        GITHUB_URL = 'https://github.com/meltoneb-glitch/225-lab5-1'
+        KUBECONFIG = credentials('meltoneb-225')
     }
 
     stages {
+
         stage('Checkout') {
             steps {
-                checkout([$class: 'GitSCM', branches: [[name: '*/main']],
-                          userRemoteConfigs: [[url: "${GITHUB_URL}"]]])
+                checkout([$class: 'GitSCM',
+                    branches: [[name: '*/main']],
+                    userRemoteConfigs: [[url: "${GITHUB_URL}"]]
+                ])
+            }
+        }
+
+        stage('Static Code Analysis') {
+            steps {
+                script {
+                    echo 'Running Static Code Analysis'
+
+                    sh '''
+                    test -f index.html
+                    test -f style.css
+                    test -f default.conf
+
+                    grep -q "</html>" index.html
+                    grep -q "body" style.css
+                    grep -q "server {" default.conf
+                    '''
+                }
             }
         }
 
@@ -29,7 +49,10 @@ pipeline {
         stage('Push Docker Image') {
             steps {
                 script {
-                    docker.withRegistry('https://index.docker.io/v1/', "${DOCKER_CREDENTIALS_ID}") {
+                    docker.withRegistry(
+                        'https://index.docker.io/v1/',
+                        "${DOCKER_CREDENTIALS_ID}"
+                    ) {
                         docker.image("${DOCKER_IMAGE}:${IMAGE_TAG}").push()
                     }
                 }
@@ -39,15 +62,15 @@ pipeline {
         stage('Deploy to Dev Environment using NodePort') {
             steps {
                 script {
-                    // Set up Kubernetes configuration using the specified KUBECONFIG
-                    def kubeConfig = readFile(KUBECONFIG)
-                    // Update deployment-dev.yaml to use the new image tag
-                    sh "sed -i 's|${DOCKER_IMAGE}:latest|${DOCKER_IMAGE}:${IMAGE_TAG}|' deployment-dev.yaml"
+                    sh """
+                    sed -i 's|${DOCKER_IMAGE}:latest|${DOCKER_IMAGE}:${IMAGE_TAG}|' deployment-dev.yaml
+                    """
+
                     sh "kubectl apply -f deployment-dev.yaml"
                 }
             }
         }
- 
+
         stage('Check Kubernetes Cluster') {
             steps {
                 script {
