@@ -1,8 +1,29 @@
-# 225-lab3-1
-CI/CD pipeline Example using a Jenkinsfile.  Deployment is to __NodePort 32000 on ClusterIP__.
+# Lab 5.1 CI/CD Pipeline
 
-1) Create a new blank repository in your GitHub account using the lab name above.
-2) Copy the URL of this repository and paste it into your repository.
-3) View each file, and make changes where it is commented.
-4) Run your pipeline.
-5) Demonstrate your changes to the code in your video, and show the resulting web page.
+## Project Overview
+
+This project demonstrates a complete Continuous Integration and Continuous Deployment (CI/CD) pipeline.
+
+The repository is stored in GitHub and automatically processed by Jenkins. Jenkins performs static code analysis, builds a Docker image, pushes the image to DockerHub, deploys the application to Kubernetes, and verifies the deployment.
+
+## Pipeline Stages
+
+1. Source Code Checkout
+2. Static Code Analysis
+3. Docker Image Build
+4. Docker Image Push
+5. Kubernetes Deployment
+6. Cluster Verification
+
+## Technologies Used
+
+- GitHub
+- Jenkins
+- Docker
+- DockerHub
+- Kubernetes
+- NGINX
+
+## Purpose
+
+The purpose of this project is to demonstrate modern DevOps practices and show how CI/CD pipelines automate software delivery while improving reliability, consistency, and deployment speed.
